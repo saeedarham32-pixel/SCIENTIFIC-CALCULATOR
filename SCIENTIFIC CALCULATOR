@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .calculator {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #f0f0f0, #ffffff);
+            width: 100%;
+            max-width: 400px;
+        }
+        .display {
+            height: 150px;
+            background: linear-gradient(to right, #4a6bff, #6a5acd);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .btn {
+            transition: all 0.2s ease;
+            transform: scale(1);
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .operator {
+            background-color: #4a6bff;
+            color: white;
+        }
+        .operator:hover {
+            background-color: #3a5bef;
+        }
+        .equals {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        .equals:hover {
+            background-color: #ff5a5a;
+        }
+        .function {
+            background-color: #f0f0f0;
+        }
+        .function:hover {
+            background-color: #e0e0e0;
+        }
+        .scientific {
+            background-color: #e0e0e0;
+        }
+        .scientific:hover {
+            background-color: #d0d0d0;
+        }
+        .toggle-btn {
+            background-color: #4a6bff;
+            color: white;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="calculator">
+        <!-- Display -->
+        <div class="display p-4 flex flex-col justify-end items-end">
+            <div id="history" class="text-gray-200 text-opacity-80 text-sm mb-1 h-5 overflow-hidden"></div>
+            <div id="result" class="text-4xl font-semibold truncate w-full text-right">0</div>
+        </div>
+        
+        <!-- Toggle Button -->
+        <div class="flex justify-center">
+            <button id="toggleScientific" class="toggle-btn" onclick="toggleScientific()">
+                <i class="fas fa-calculator"></i> Scientific
+            </button>
+        </div>
+
+        <!-- Basic Calculator Buttons -->
+        <div id="basicButtons" class="grid grid-cols-4 gap-1 p-2 bg-white">
+            <!-- Row 1 -->
+            <button onclick="clearAll()" class="function btn col-span-2 p-4 rounded-lg font-medium">AC</button>
+            <button onclick="backspace()" class="function btn p-4 rounded-lg"><i class="fas fa-backspace"></i></button>
+            <button onclick="appendOperator('/')" class="operator btn p-4 rounded-lg">÷</button>
+            
+            <!-- Row 2 -->
+            <button onclick="appendNumber('7')" class="btn p-4 rounded-lg font-medium">7</button>
+            <button onclick="appendNumber('8')" class="btn p-4 rounded-lg font-medium">8</button>
+            <button onclick="appendNumber('9')" class="btn p-4 rounded-lg font-medium">9</button>
+            <button onclick="appendOperator('*')" class="operator btn p-4 rounded-lg">×</button>
+            
+            <!-- Row 3 -->
+            <button onclick="appendNumber('4')" class="btn p-4 rounded-lg font-medium">4</button>
+            <button onclick="appendNumber('5')" class="btn p-4 rounded-lg font-medium">5</button>
+            <button onclick="appendNumber('6')" class="btn p-4 rounded-lg font-medium">6</button>
+            <button onclick="appendOperator('-')" class="operator btn p-4 rounded-lg">−</button>
+            
+            <!-- Row 4 -->
+            <button onclick="appendNumber('1')" class="btn p-4 rounded-lg font-medium">1</button>
+            <button onclick="appendNumber('2')" class="btn p-4 rounded-lg font-medium">2</button>
+            <button onclick="appendNumber('3')" class="btn p-4 rounded-lg font-medium">3</button>
+            <button onclick="appendOperator('+')" class="operator btn p-4 rounded-lg">+</button>
+            
+            <!-- Row 5 -->
+            <button onclick="toggleSign()" class="function btn p-4 rounded-lg">±</button>
+            <button onclick="appendNumber('0')" class="btn p-4 rounded-lg font-medium">0</button>
+            <button onclick="appendDecimal()" class="function btn p-4 rounded-lg">.</button>
+            <button onclick="calculate()" class="equals btn p-4 rounded-lg">=</button>
+        </div>
+
+        <!-- Scientific Calculator Buttons -->
+        <div id="scientificButtons" class="grid grid-cols-5 gap-1 p-2 bg-white hidden">
+            <!-- Row 1 -->
+            <button onclick="calculateSin()" class="scientific btn p-3 rounded-lg">sin</button>
+            <button onclick="calculateCos()" class="scientific btn p-3 rounded-lg">cos</button>
+            <button onclick="calculateTan()" class="scientific btn p-3 rounded-lg">tan</button>
+            <button onclick="calculateLog()" class="scientific btn p-3 rounded-lg">log</button>
+            <button onclick="calculateLn()" class="scientific btn p-3 rounded-lg">ln</button>
+            
+            <!-- Row 2 -->
+            <button onclick="calculateSqrt()" class="scientific btn p-3 rounded-lg">√</button>
+            <button onclick="calculatePow(2)" class="scientific btn p-3 rounded-lg">x²</button>
+            <button onclick="calculatePow(3)" class="scientific btn p-3 rounded-lg">x³</button>
+            <button onclick="calculatePowY()" class="scientific btn p-3 rounded-lg">x^y</button>
+            <button onclick="calculateFactorial()" class="scientific btn p-3 rounded-lg">x!</button>
+            
+            <!-- Row 3 -->
+            <button onclick="calculatePi()" class="scientific btn p-3 rounded-lg">π</button>
+            <button onclick="calculateE()" class="scientific btn p-3 rounded-lg">e</button>
+            <button onclick="openParenthesis()" class="scientific btn p-3 rounded-lg">(</button>
+            <button onclick="closeParenthesis()" class="scientific btn p-3 rounded-lg">)</button>
+            <button onclick="calculateMod()" class="scientific btn p-3 rounded-lg">mod</button>
+            
+            <!-- Row 4 -->
+            <button onclick="calculateDegRad()" class="scientific btn p-3 rounded-lg">Deg/Rad</button>
+            <button onclick="calculateExp()" class="scientific btn p-3 rounded-lg">Exp</button>
+            <button onclick="calculateReciprocal()" class="scientific btn p-3 rounded-lg">1/x</button>
+            <button onclick="calculateAbs()" class="scientific btn p-3 rounded-lg">|x|</button>
+            <button onclick="calculate10Pow()" class="scientific btn p-3 rounded-lg">10^x</button>
+        </div>
+    </div>
+
+    <script>
+        let currentInput = '0';
+        let previousInput = '';
+        let operation = null;
+        let resetScreen = false;
+        let isScientific = false;
+        let isRadians = true;
+
+        const resultDisplay = document.getElementById('result');
+        const historyDisplay = document.getElementById('history');
+        const scientificButtons = document.getElementById('scientificButtons');
+        const basicButtons = document.getElementById('basicButtons');
+        const toggleScientificBtn = document.getElementById('toggleScientific');
+
+        function updateDisplay() {
+            resultDisplay.textContent = currentInput;
+            historyDisplay.textContent = previousInput + (operation ? ' ' + operation : '');
+        }
+
+        function appendNumber(number) {
+            if (currentInput === '0' || resetScreen) {
+                currentInput = number;
+                resetScreen = false;
+            } else {
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            if (resetScreen) {
+                currentInput = '0.';
+                resetScreen = false;
+                updateDisplay();
+                return;
+            }
+            if (!currentInput.includes('.')) {
+                currentInput += '.';
+                updateDisplay();
+            }
+        }
+
+        function appendOperator(op) {
+            if (operation !== null && !resetScreen) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operation = op;
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculate() {
+            if (operation === null || resetScreen) return;
+            
+            let computation;
+            const prev = parseFloat(previousInput);
+            const current = parseFloat(currentInput);
+            
+            if (isNaN(prev) || isNaN(current)) return;
+            
+            switch (operation) {
+                case '+':
+                    computation = prev + current;
+                    break;
+                case '-':
+                    computation = prev - current;
+                    break;
+                case '*':
+                    computation = prev * current;
+                    break;
+                case '/':
+                    computation = prev / current;
+                    break;
+                case '^':
+                    computation = Math.pow(prev, current);
+                    break;
+                case 'mod':
+                    computation = prev % current;
+                    break;
+                default:
+                    return;
+            }
+            
+            currentInput = computation.toString();
+            operation = null;
+            previousInput = '';
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = '0';
+            previousInput = '';
+            operation = null;
+            updateDisplay();
+        }
+
+        function backspace() {
+            if (currentInput.length === 1 || (currentInput.length === 2 && currentInput.startsWith('-'))) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            currentInput = currentInput.startsWith('-') ? currentInput.slice(1) : '-' + currentInput;
+            updateDisplay();
+        }
+
+        function toggleScientific() {
+            isScientific = !isScientific;
+            if (isScientific) {
+                scientificButtons.classList.remove('hidden');
+                toggleScientificBtn.innerHTML = '<i class="fas fa-calculator"></i> Basic';
+            } else {
+                scientificButtons.classList.add('hidden');
+                toggleScientificBtn.innerHTML = '<i class="fas fa-calculator"></i> Scientific';
+            }
+        }
+
+        // Scientific functions
+        function calculateSin() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            value = isRadians ? Math.sin(value) : Math.sin(value * Math.PI / 180);
+            currentInput = value.toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateCos() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            value = isRadians ? Math.cos(value) : Math.cos(value * Math.PI / 180);
+            currentInput = value.toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateTan() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            value = isRadians ? Math.tan(value) : Math.tan(value * Math.PI / 180);
+            currentInput = value.toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateLog() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = Math.log10(value).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateLn() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = Math.log(value).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateSqrt() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = Math.sqrt(value).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculatePow(power) {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = Math.pow(value, power).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculatePowY() {
+            if (operation !== null && !resetScreen) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operation = '^';
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateFactorial() {
+            let value = parseInt(currentInput);
+            if (isNaN(value)) return;
+            let result = 1;
+            for (let i = 2; i <= value; i++) {
+                result *= i;
+            }
+            currentInput = result.toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculatePi() {
+            currentInput = Math.PI.toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateE() {
+            currentInput = Math.E.toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function openParenthesis() {
+            currentInput += '(';
+            updateDisplay();
+        }
+
+        function closeParenthesis() {
+            currentInput += ')';
+            updateDisplay();
+        }
+
+        function calculateMod() {
+            if (operation !== null && !resetScreen) {
+                calculate();
+            }
+            previousInput = currentInput;
+            operation = 'mod';
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateDegRad() {
+            isRadians = !isRadians;
+            alert(`Switched to ${isRadians ? 'Radians' : 'Degrees'} mode`);
+        }
+
+        function calculateExp() {
+            currentInput += 'e';
+            updateDisplay();
+        }
+
+        function calculateReciprocal() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = (1 / value).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculateAbs() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = Math.abs(value).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        function calculate10Pow() {
+            let value = parseFloat(currentInput);
+            if (isNaN(value)) return;
+            currentInput = Math.pow(10, value).toString();
+            resetScreen = true;
+            updateDisplay();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
+            else if (e.key === '.') appendDecimal();
+            else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                appendOperator(e.key);
+            }
+            else if (e.key === 'Enter' || e.key === '=') calculate();
+            else if (e.key === 'Escape') clearAll();
+            else if (e.key === 'Backspace') backspace();
+            else if (e.key === '^') calculatePowY();
+            else if (e.key === '!') calculateFactorial();
+            else if (e.key === 's') calculateSin();
+            else if (e.key === 'c') calculateCos();
+            else if (e.key === 't') calculateTan();
+            else if (e.key === 'l') calculateLog();
+            else if (e.key === 'n') calculateLn();
+            else if (e.key === 'q') calculateSqrt();
+            else if (e.key === 'p') calculatePi();
+            else if (e.key === 'e') calculateE();
+            else if (e.key === 'm') calculateMod();
+            else if (e.key === 'r') calculateDegRad();
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>
